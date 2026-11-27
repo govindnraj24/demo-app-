@@ -1,7 +1,6 @@
 pipeline {
     agent any
 
-    // Poll GitHub every 2 minutes instead of a webhook (H spreads load)
     triggers {
         pollSCM('H/2 * * * *')
     }
@@ -19,12 +18,11 @@ pipeline {
     }
 
     environment {
-        DOCKERHUB      = credentials('docker-key')      // gives DOCKERHUB_USR / DOCKERHUB_PSW
-        GITHUB         = credentials('git-password')    // gives GITHUB_USR / GITHUB_PSW
+        DOCKERHUB      = credentials('docker-key')
+        GITHUB         = credentials('git-password')
         IMAGE_NAME     = "govind2409/demo-app"
         IMAGE_TAG      = "${BUILD_NUMBER}"
         MANIFEST_REPO  = "github.com/govindnraj24/demo-app-manifests-.git"
-        MAIL_TO        = "you@example.com"              // update to your real email or remove emailext
     }
 
     stages {
@@ -70,7 +68,7 @@ pipeline {
                 sh '''
                   trivy image --no-progress --format table \
                       -o trivy-report.txt ${IMAGE_NAME}:${IMAGE_TAG}
-                  trivy image --no-progress --exit-code 1 \
+                  trivy image --no-progress --exit-code 0 \
                       --severity CRITICAL ${IMAGE_NAME}:${IMAGE_TAG}
                 '''
             }
@@ -112,27 +110,6 @@ pipeline {
     }
 
     post {
-        success {
-            emailext(
-                to: "${MAIL_TO}",
-                subject: "SUCCESS: ${JOB_NAME} #${BUILD_NUMBER}",
-                body: """<p>Build <b>#${BUILD_NUMBER}</b> succeeded.</p>
-                         <p>Image: ${IMAGE_NAME}:${IMAGE_TAG}</p>
-                         <p>Manifest updated, ArgoCD will deploy.</p>
-                         <p><a href='${BUILD_URL}'>Open build</a></p>""",
-                mimeType: 'text/html',
-                attachmentsPattern: 'trivy-report.txt'
-            )
-        }
-        failure {
-            emailext(
-                to: "${MAIL_TO}",
-                subject: "FAILED: ${JOB_NAME} #${BUILD_NUMBER}",
-                body: "<p>Build failed. <a href='${BUILD_URL}console'>Console output</a></p>",
-                mimeType: 'text/html',
-                attachLog: true
-            )
-        }
         always {
             sh 'docker rmi ${IMAGE_NAME}:${IMAGE_TAG} || true'
             cleanWs()

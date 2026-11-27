@@ -1,7 +1,6 @@
 pipeline {
     agent any
 
-    // Poll GitHub every 2 minutes instead of a webhook (H spreads load)
     triggers {
         pollSCM('H/2 * * * *')
     }
@@ -19,19 +18,19 @@ pipeline {
     }
 
     environment {
-        DOCKERHUB      = credentials('docker-key')   // gives DOCKERHUB_USR / DOCKERHUB_PSW
-        GITHUB         = credentials('git-password')      // gives GITHUB_USR / GITHUB_PSW
-        IMAGE_NAME     = "govind2409/jenkins-pipeline-image/demo"           // change
+        DOCKERHUB      = credentials('docker-key')
+        GITHUB         = credentials('git-password')
+        IMAGE_NAME     = "govind2409/demo-app"
         IMAGE_TAG      = "${BUILD_NUMBER}"
-        MANIFEST_REPO  = "https://github.com/govindnraj24/demo-app-manifests-.git"  // change
-        MAIL_TO        = "you@example.com"                // change
+        MANIFEST_REPO  = "github.com/govindnraj24/demo-app-manifests-.git"
+        MAIL_TO        = "you@example.com"
     }
 
     stages {
 
         stage('Checkout') {
             steps {
-                checkout scm      // same repo/branch the job is configured with
+                checkout scm
             }
         }
 
@@ -49,8 +48,8 @@ pipeline {
         stage('SonarQube Analysis + Quality Gate') {
             steps {
                 withSonarQubeEnv('sonarqube') {
-                    sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=demo-app'
-                      mvn sonar:sonar \
+                    sh '''
+                      mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
                         -Dsonar.projectKey=demo-app \
                         -Dsonar.qualitygate.wait=true \
                         -Dsonar.qualitygate.timeout=300
@@ -92,9 +91,6 @@ pipeline {
         }
 
         stage('Update Manifest Repo') {
-            when {
-                branch 'main'      // only deploy from main (needs Multibranch); remove for a plain Pipeline job
-            }
             steps {
                 sh '''
                   rm -rf manifests

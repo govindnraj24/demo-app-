@@ -49,7 +49,7 @@ pipeline {
         stage('SonarQube Analysis + Quality Gate') {
             steps {
                 withSonarQubeEnv('sonarqube') {
-                    sh '''
+                    sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=demo-app'
                       mvn sonar:sonar \
                         -Dsonar.projectKey=demo-app \
                         -Dsonar.qualitygate.wait=true \

@@ -1,6 +1,7 @@
 pipeline {
     agent any
 
+    // Poll GitHub every 2 minutes instead of a webhook (H spreads load)
     triggers {
         pollSCM('H/2 * * * *')
     }
@@ -18,12 +19,12 @@ pipeline {
     }
 
     environment {
-        DOCKERHUB      = credentials('docker-key')
-        GITHUB         = credentials('git-password')
+        DOCKERHUB      = credentials('docker-key')      // gives DOCKERHUB_USR / DOCKERHUB_PSW
+        GITHUB         = credentials('git-password')    // gives GITHUB_USR / GITHUB_PSW
         IMAGE_NAME     = "govind2409/demo-app"
         IMAGE_TAG      = "${BUILD_NUMBER}"
         MANIFEST_REPO  = "github.com/govindnraj24/demo-app-manifests-.git"
-        MAIL_TO        = "you@example.com"
+        MAIL_TO        = "you@example.com"              // update to your real email or remove emailext
     }
 
     stages {

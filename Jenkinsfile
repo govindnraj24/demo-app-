@@ -19,11 +19,11 @@ pipeline {
     }
 
     environment {
-        DOCKERHUB      = credentials('dockerhub-creds')   // gives DOCKERHUB_USR / DOCKERHUB_PSW
-        GITHUB         = credentials('github-token')      // gives GITHUB_USR / GITHUB_PSW
-        IMAGE_NAME     = "govindarajn/demo-app"           // change
+        DOCKERHUB      = credentials('docker-key')   // gives DOCKERHUB_USR / DOCKERHUB_PSW
+        GITHUB         = credentials('git-password')      // gives GITHUB_USR / GITHUB_PSW
+        IMAGE_NAME     = "govind2409/jenkins-pipeline-image/demo"           // change
         IMAGE_TAG      = "${BUILD_NUMBER}"
-        MANIFEST_REPO  = "github.com/govindarajn/demo-app-manifests.git"  // change
+        MANIFEST_REPO  = "https://github.com/govindnraj24/demo-app-manifests-.git"  // change
         MAIL_TO        = "you@example.com"                // change
     }
 

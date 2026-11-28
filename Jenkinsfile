@@ -103,7 +103,7 @@ pipeline {
                   git config user.name  "Jenkins"
                   git add deployment.yaml
                   git diff --cached --quiet || git commit -m "Update demo-app image to ${IMAGE_TAG}"
-                  git push origin main
+                  git push origin master
                 '''
             }
         }

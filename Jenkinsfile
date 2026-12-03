@@ -112,7 +112,7 @@ pipeline {
     post {
         always {
             sh 'docker rmi ${IMAGE_NAME}:${IMAGE_TAG} || true'
-#            cleanWs()
+//            cleanWs() //
         }
     }
 }
